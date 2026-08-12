@@ -1,4 +1,4 @@
-using GameLister.Core.Model;
+﻿using GameLister.Core.Model;
 
 namespace GameLister.Tests.Model;
 

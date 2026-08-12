@@ -1,8 +1,8 @@
-# GameLister Steam Source Implementation Plan
+﻿# GameLister Steam Source Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Refresh owned games from Steam for all five real accounts — concurrently, with progress, honest errors, and one file write at the end instead of 236.
+**Goal:** Refresh owned games from Steam for all five real accounts â€” concurrently, with progress, honest errors, and one file write at the end instead of 236.
 
 **Architecture:** An `IGameSource` abstraction in Core, implemented by `GameLister.Sources.Steam`. The Steam client takes an injected `HttpClient`, so every behaviour is tested against a stub handler with recorded fixtures and no network. The TUI gains a Settings screen for the API key and a Fetch screen that runs sources concurrently.
 
@@ -16,7 +16,7 @@
 All prior constraints hold. Additionally:
 
 - `GameLister.Core` still references only the BCL plus `ProtectedData`. The `IGameSource` abstraction lives in Core; **no HTTP** does.
-- `SteamGameSource` takes an injected `HttpClient`. It never news one up — v2.1 created a fresh `HttpClient` per request.
+- `SteamGameSource` takes an injected `HttpClient`. It never news one up â€” v2.1 created a fresh `HttpClient` per request.
 - Non-2xx responses read the response body so Steam's own error text reaches the user. v2.1 used `GetStreamAsync`, which discards it.
 - A private profile is an **expected outcome**, reported as a warning, not an exception and not a silent zero.
 - One account's failure never aborts the run.
@@ -71,7 +71,7 @@ public class GameFetchResultTests
 
 - [ ] **Step 2: Run to verify it fails**
 
-Run: `dotnet test --filter FullyQualifiedName~GameFetchResultTests` → FAIL, type missing.
+Run: `dotnet test --filter FullyQualifiedName~GameFetchResultTests` â†’ FAIL, type missing.
 
 - [ ] **Step 3: Implement**
 
@@ -83,7 +83,7 @@ using GameLister.Core.Model;
 namespace GameLister.Core.Sources;
 
 /// <param name="Warning">
-/// Set when the fetch succeeded but the result is suspicious — a private profile, for
+/// Set when the fetch succeeded but the result is suspicious â€” a private profile, for
 /// example. v2.1 returned an empty list in that case with no signal at all, so a
 /// private profile was indistinguishable from an account that owns nothing.
 /// </param>
@@ -131,7 +131,7 @@ public class GameSourceException : Exception
 
 - [ ] **Step 4: Verify pass and commit**
 
-Run: `dotnet test --filter FullyQualifiedName~GameFetchResultTests` → PASS (3).
+Run: `dotnet test --filter FullyQualifiedName~GameFetchResultTests` â†’ PASS (3).
 
 ```bash
 git add src/GameLister.Core/Sources tests/GameLister.Tests/Sources
@@ -171,7 +171,7 @@ Strip the duplicated properties from the generated csproj.
 
 - [ ] **Step 2: Create fixtures**
 
-Fake appids and fake SteamID64s — the repository is public.
+Fake appids and fake SteamID64s â€” the repository is public.
 
 `tests/GameLister.Tests/Fixtures/steam-owned-games.json`:
 
@@ -343,7 +343,7 @@ public class SteamGameSourceTests
 
 - [ ] **Step 5: Run to verify they fail**
 
-Run: `dotnet test --filter FullyQualifiedName~Steam` → FAIL, types missing.
+Run: `dotnet test --filter FullyQualifiedName~Steam` â†’ FAIL, types missing.
 
 - [ ] **Step 6: Implement**
 
@@ -497,7 +497,7 @@ public sealed class SteamGameSource : IGameSource
 
         var payload = root?.Response;
 
-        // {"response":{}} — Steam's answer for a private or non-existent profile.
+        // {"response":{}} â€” Steam's answer for a private or non-existent profile.
         if (payload?.Games is null)
         {
             return GameFetchResult.WithWarning(
@@ -547,7 +547,7 @@ public sealed class SteamGameSource : IGameSource
 
 - [ ] **Step 7: Verify and commit**
 
-Run: `dotnet test --filter FullyQualifiedName~Steam` → PASS (12).
+Run: `dotnet test --filter FullyQualifiedName~Steam` â†’ PASS (12).
 
 ```bash
 git add src/GameLister.Sources.Steam tests/GameLister.Tests
@@ -719,7 +719,7 @@ public Result ReplaceAll(Library library)
 
 - [ ] **Step 3: Run to verify tests fail**
 
-Run: `dotnet test --filter FullyQualifiedName~FetchServiceTests` → FAIL, `FetchService` missing.
+Run: `dotnet test --filter FullyQualifiedName~FetchServiceTests` â†’ FAIL, `FetchService` missing.
 
 - [ ] **Step 4: Implement**
 
@@ -741,7 +741,7 @@ public sealed record FetchOutcome(
 /// </summary>
 /// <remarks>
 /// v2.1 called SaveGame per game, and each call read, deserialized, serialized and
-/// rewrote the entire library — 236 full file rewrites for one refresh. It also ran the
+/// rewrote the entire library â€” 236 full file rewrites for one refresh. It also ran the
 /// fetch from an <c>async void</c> command, so the prompt reprinted while HTTP was still
 /// in flight. Here the whole run is awaited and the library is written exactly once.
 /// </remarks>
@@ -818,7 +818,7 @@ public static class FetchService
 
 - [ ] **Step 5: Verify and commit**
 
-Run: `dotnet test --filter FullyQualifiedName~FetchServiceTests` → PASS (6).
+Run: `dotnet test --filter FullyQualifiedName~FetchServiceTests` â†’ PASS (6).
 
 ```bash
 git add src/GameLister.App tests/GameLister.Tests/App/FetchServiceTests.cs
@@ -997,7 +997,7 @@ public Result AddAccount(Platform platform, string id, string name)
 }
 ```
 
-Also delete the "fetching is not wired up yet" notice — it is now false.
+Also delete the "fetching is not wired up yet" notice â€” it is now false.
 
 - [ ] **Step 4: Wire `AppShell` and `Program`**
 
@@ -1079,7 +1079,7 @@ internal sealed class InMemorySecretStore : ISecretStore
 
 - [ ] **Step 6: Verify and commit**
 
-Run: `dotnet build` → 0 warnings. `dotnet test` → all pass.
+Run: `dotnet build` â†’ 0 warnings. `dotnet test` â†’ all pass.
 
 ```bash
 git add src tests
@@ -1097,7 +1097,7 @@ $out = Join-Path $env:TEMP "gamelister-tryout"
 dotnet publish src/GameLister.App -c Release -o $out
 ```
 
-If publish fails with a file lock, the previous instance is still running — close it first.
+If publish fails with a file lock, the previous instance is still running â€” close it first.
 
 - [ ] **Step 2: Run and fetch**
 
@@ -1105,7 +1105,7 @@ Manual acceptance checklist:
 - Settings accepts the Steam API key; input is masked and `secrets.dat` contains no plaintext.
 - Fetch shows a spinner with per-account progress, not a frozen screen.
 - The summary table lists all 5 accounts with added/total counts.
-- Re-running fetch immediately reports `Added: 0` everywhere — proving idempotency against live data.
+- Re-running fetch immediately reports `Added: 0` everywhere â€” proving idempotency against live data.
 - Total stays at or above 236; the count only grows if games were bought since 2026-04-20.
 - Deliberately break one account's id to confirm the run continues and reports that one account as failed.
 
@@ -1126,5 +1126,5 @@ The library's modified timestamp should update exactly once per fetch, not once 
 ## Not in this plan
 
 - **Epic OAuth** (spec phase 5).
-- **Deleting `GameLister/` and `SteamAPIHandler/`** — done in phase 5 once nothing references the old tree.
+- **Deleting `GameLister/` and `SteamAPIHandler/`** â€” done in phase 5 once nothing references the old tree.
 - **Release packaging and history purge** (spec phase 6).

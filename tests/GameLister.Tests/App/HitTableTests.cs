@@ -1,4 +1,4 @@
-using GameLister.App.Rendering;
+﻿using GameLister.App.Rendering;
 using GameLister.Core.Model;
 using GameLister.Core.Search;
 using Spectre.Console.Testing;

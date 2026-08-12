@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using GameLister.Core.Model;
 using GameLister.Sources.Steam;
 

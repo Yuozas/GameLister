@@ -1,4 +1,4 @@
-# GameLister Foundation Implementation Plan
+﻿# GameLister Foundation Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -35,7 +35,7 @@
 | `.gitignore` | Replaced with standard .NET ignores; no longer excludes sln/csproj |
 | `.github/workflows/ci.yml` | Build + test on push |
 | `src/GameLister.Core/GameLister.Core.csproj` | Core library project |
-| `src/GameLister.Core/Results/Result.cs` | `Result` and `Result<T>` — makes success-as-error unrepresentable |
+| `src/GameLister.Core/Results/Result.cs` | `Result` and `Result<T>` â€” makes success-as-error unrepresentable |
 | `src/GameLister.Core/Model/Platform.cs` | `Platform` enum |
 | `src/GameLister.Core/Model/Game.cs` | `Game` record |
 | `src/GameLister.Core/Model/Account.cs` | `Account` record, identity `(Platform, Id)` |
@@ -53,7 +53,7 @@
 | `src/GameLister.Core/Secrets/ISecretStore.cs` | Secret storage interface |
 | `src/GameLister.Core/Secrets/DpapiSecretStore.cs` | DPAPI-protected secret persistence |
 | `src/GameLister.Core/Migration/LegacyModels.cs` | DTOs matching the v2.1 on-disk shape |
-| `src/GameLister.Core/Migration/LegacyImporter.cs` | v2.1 → `Library` import, idempotent |
+| `src/GameLister.Core/Migration/LegacyImporter.cs` | v2.1 â†’ `Library` import, idempotent |
 | `tests/GameLister.Tests/GameLister.Tests.csproj` | Test project |
 | `tests/GameLister.Tests/**` | Test files, one per production concern |
 
@@ -98,7 +98,7 @@ artifacts/
 # Rider
 .idea/
 
-# GameLister runtime data — never commit real libraries or secrets
+# GameLister runtime data â€” never commit real libraries or secrets
 library.json
 secrets.dat
 *.haha69joke
@@ -138,7 +138,7 @@ dotnet sln add tests/GameLister.Tests/GameLister.Tests.csproj
 dotnet add tests/GameLister.Tests/GameLister.Tests.csproj reference src/GameLister.Core/GameLister.Core.csproj
 ```
 
-Then remove the `<TargetFramework>`, `<Nullable>` and `<ImplicitUsings>` lines from both generated `.csproj` files — `Directory.Build.props` now supplies them, and leaving duplicates in the csproj silently overrides the shared settings.
+Then remove the `<TargetFramework>`, `<Nullable>` and `<ImplicitUsings>` lines from both generated `.csproj` files â€” `Directory.Build.props` now supplies them, and leaving duplicates in the csproj silently overrides the shared settings.
 
 - [ ] **Step 4: Write the smoke test**
 
@@ -159,7 +159,7 @@ public class SmokeTest
 Run: `dotnet build` then `dotnet test`
 Expected: build succeeds with zero warnings; one test passes.
 
-If the build fails with warnings-as-errors on a generated file, fix the file — do not relax the setting.
+If the build fails with warnings-as-errors on a generated file, fix the file â€” do not relax the setting.
 
 - [ ] **Step 6: Create the CI workflow**
 
@@ -202,7 +202,7 @@ Pop-Location
 Remove-Item $check -Recurse -Force
 ```
 
-Expected: both succeed. This is the check that the repository's headline defect — not building from a clone — is actually fixed. Run it against a real clone, not the working tree; the working tree can build from files that were never committed.
+Expected: both succeed. This is the check that the repository's headline defect â€” not building from a clone â€” is actually fixed. Run it against a real clone, not the working tree; the working tree can build from files that were never committed.
 
 ---
 
@@ -271,7 +271,7 @@ public class ResultTests
 - [ ] **Step 2: Run tests to verify they fail**
 
 Run: `dotnet test --filter FullyQualifiedName~ResultTests`
-Expected: FAIL — `Result` does not exist.
+Expected: FAIL â€” `Result` does not exist.
 
 - [ ] **Step 3: Implement**
 
@@ -461,7 +461,7 @@ public class LibraryTests
 - [ ] **Step 2: Run tests to verify they fail**
 
 Run: `dotnet test --filter FullyQualifiedName~LibraryTests`
-Expected: FAIL — types do not exist.
+Expected: FAIL â€” types do not exist.
 
 - [ ] **Step 3: Implement the records**
 
@@ -496,7 +496,7 @@ public sealed record Game(string Name, string? PlatformId = null);
 namespace GameLister.Core.Model;
 
 /// <summary>
-/// Identity is (Platform, Id) — never Name. v2.1 keyed on Name alone, which
+/// Identity is (Platform, Id) â€” never Name. v2.1 keyed on Name alone, which
 /// could not represent the same display name on two platforms.
 /// For Manual accounts, Id is the account name.
 /// </summary>
@@ -556,7 +556,7 @@ public sealed class Library
             return Result<Library>.Failure($"No such account on {platform}.");
 
         // Match on identity explicitly. AccountLibrary is a record, so `==` would be
-        // value equality — correct only by accident, and silently wrong the moment
+        // value equality â€” correct only by accident, and silently wrong the moment
         // two accounts could compare equal.
         return Result<Library>.Success(With(
         [
@@ -624,7 +624,7 @@ git commit -m "feat: add unified Library domain model keyed by (Platform, Id)"
 
 ### Task 4: Levenshtein, with both bugs fixed
 
-The v2.1 implementation has two defects that are masked by early returns in its only caller, so they never surfaced — but they are wrong for any direct use, and the new search calls the distance function directly.
+The v2.1 implementation has two defects that are masked by early returns in its only caller, so they never surfaced â€” but they are wrong for any direct use, and the new search calls the distance function directly.
 
 **Files:**
 - Create: `src/GameLister.Core/Search/Levenshtein.cs`
@@ -632,7 +632,7 @@ The v2.1 implementation has two defects that are masked by early returns in its 
 
 **Interfaces:**
 - Consumes: nothing.
-- Produces: `Levenshtein.Distance(string a, string b, bool ignoreCase = true) : int` and `Levenshtein.Similarity(string a, string b) : double` returning 0.0–1.0. Consumed by `GameSearch` (Task 6).
+- Produces: `Levenshtein.Distance(string a, string b, bool ignoreCase = true) : int` and `Levenshtein.Similarity(string a, string b) : double` returning 0.0â€“1.0. Consumed by `GameSearch` (Task 6).
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -702,7 +702,7 @@ public class LevenshteinTests
 - [ ] **Step 2: Run tests to verify they fail**
 
 Run: `dotnet test --filter FullyQualifiedName~LevenshteinTests`
-Expected: FAIL — `Levenshtein` does not exist.
+Expected: FAIL â€” `Levenshtein` does not exist.
 
 - [ ] **Step 3: Implement**
 
@@ -843,7 +843,7 @@ Note the last case is a deliberate behaviour change: v2.1's `AllWordsExist` retu
 - [ ] **Step 2: Run tests to verify they fail**
 
 Run: `dotnet test --filter FullyQualifiedName~StringMatchingTests`
-Expected: FAIL — `StringMatching` does not exist.
+Expected: FAIL â€” `StringMatching` does not exist.
 
 - [ ] **Step 3: Implement**
 
@@ -869,7 +869,7 @@ public static partial class StringMatching
     /// <summary>
     /// True when every word of <paramref name="needle"/> appears as a whole word
     /// in <paramref name="haystack"/>, in any order.
-    /// An empty needle matches nothing — v2.1 returned true, so an empty query
+    /// An empty needle matches nothing â€” v2.1 returned true, so an empty query
     /// matched the entire library.
     /// </summary>
     public static bool AllWordsExist(string haystack, string needle)
@@ -1014,7 +1014,7 @@ public class GameSearchTests
 - [ ] **Step 2: Run tests to verify they fail**
 
 Run: `dotnet test --filter FullyQualifiedName~GameSearchTests`
-Expected: FAIL — `GameSearch` does not exist.
+Expected: FAIL â€” `GameSearch` does not exist.
 
 - [ ] **Step 3: Implement `SearchHit`**
 
@@ -1113,7 +1113,7 @@ public static class GameSearch
 Run: `dotnet test --filter FullyQualifiedName~GameSearchTests`
 Expected: PASS (9 tests).
 
-If `Search_TypoStillFinds` fails, the threshold is too aggressive for short queries — lower `FuzzyThreshold` until it passes, and record the value you settled on in the commit message. Do not delete the test.
+If `Search_TypoStillFinds` fails, the threshold is too aggressive for short queries â€” lower `FuzzyThreshold` until it passes, and record the value you settled on in the commit message. Do not delete the test.
 
 - [ ] **Step 6: Commit**
 
@@ -1126,7 +1126,7 @@ git commit -m "feat: add tiered search ranking, best match first, across all pla
 
 ### Task 7: Atomic library storage
 
-v2.1's `SaveFile` used `File.Create`, which truncates the destination before serializing — a crash mid-write destroys the library. It also resolved paths against the current working directory, so launching from a shortcut silently created a new empty library.
+v2.1's `SaveFile` used `File.Create`, which truncates the destination before serializing â€” a crash mid-write destroys the library. It also resolved paths against the current working directory, so launching from a shortcut silently created a new empty library.
 
 **Files:**
 - Create: `src/GameLister.Core/Storage/AppPaths.cs`
@@ -1210,7 +1210,7 @@ public sealed class JsonLibraryStoreTests : IDisposable
 
         Assert.ThrowsAny<Exception>(() => store.Save(poisoned));
 
-        // The original file must be untouched — this is what File.Create could not guarantee.
+        // The original file must be untouched â€” this is what File.Create could not guarantee.
         var reloaded = store.Load();
         Assert.Single(reloaded.Accounts);
         Assert.Equal("Elden Ring", reloaded.Accounts[0].Games[0].Name);
@@ -1242,7 +1242,7 @@ public sealed class JsonLibraryStoreTests : IDisposable
 - [ ] **Step 2: Run tests to verify they fail**
 
 Run: `dotnet test --filter FullyQualifiedName~JsonLibraryStoreTests`
-Expected: FAIL — `JsonLibraryStore` does not exist.
+Expected: FAIL â€” `JsonLibraryStore` does not exist.
 
 - [ ] **Step 3: Implement `AppPaths` and the exception**
 
@@ -1346,7 +1346,7 @@ public sealed class JsonLibraryStore : ILibraryStore
 
     /// <summary>
     /// Serializes to a temp file, then atomically moves it over the destination.
-    /// A failure at any point leaves the existing library untouched — v2.1 used
+    /// A failure at any point leaves the existing library untouched â€” v2.1 used
     /// File.Create, which truncated the destination before writing.
     /// </summary>
     public void Save(Library library)
@@ -1487,7 +1487,7 @@ public sealed class DpapiSecretStoreTests : IDisposable
 - [ ] **Step 3: Run tests to verify they fail**
 
 Run: `dotnet test --filter FullyQualifiedName~DpapiSecretStoreTests`
-Expected: FAIL — `DpapiSecretStore` does not exist.
+Expected: FAIL â€” `DpapiSecretStore` does not exist.
 
 - [ ] **Step 4: Implement**
 
@@ -1802,7 +1802,7 @@ public sealed class LegacyImporterTests : IDisposable
 - [ ] **Step 4: Run tests to verify they fail**
 
 Run: `dotnet test --filter FullyQualifiedName~LegacyImporterTests`
-Expected: FAIL — `LegacyImporter` does not exist.
+Expected: FAIL â€” `LegacyImporter` does not exist.
 
 - [ ] **Step 5: Implement the legacy DTOs**
 
@@ -1988,7 +1988,7 @@ git commit -m "feat: import v2.1 library and API key into unified format"
 
 ### Task 10: Verify against the real v2.1 library
 
-Everything so far is proven against anonymized fixtures. This task proves it against the actual data, which is the only evidence that matters — and it produces **no committed artifacts containing real account data**.
+Everything so far is proven against anonymized fixtures. This task proves it against the actual data, which is the only evidence that matters â€” and it produces **no committed artifacts containing real account data**.
 
 **Files:**
 - Create: `tools/verify-migration.ps1` (committed; contains no data, only the check)
@@ -2002,7 +2002,7 @@ Everything so far is proven against anonymized fixtures. This task proves it aga
 
 ```powershell
 # Verifies the real v2.1 library migrates cleanly.
-# Prints counts and a redacted preview only — never writes account data into the repo.
+# Prints counts and a redacted preview only â€” never writes account data into the repo.
 param(
     [string]$SourceFolder = "E:\Desktop\GameLister v2.1"
 )
@@ -2106,7 +2106,7 @@ git commit -m "test: add real-data migration verification tool"
 
 ## Definition of done
 
-- `git clone` followed by `dotnet build` and `dotnet test` succeeds — the repository's headline defect is fixed and CI proves it on every push.
+- `git clone` followed by `dotnet build` and `dotnet test` succeeds â€” the repository's headline defect is fixed and CI proves it on every push.
 - The real 236-game, 5-account v2.1 library migrates with counts verified, and no real account data is committed.
 - Search returns best matches first, capped, spanning all platforms in one query.
 - A crash mid-save cannot destroy the library.
@@ -2117,9 +2117,9 @@ git commit -m "test: add real-data migration verification tool"
 
 These are the remaining spec phases, each getting its own plan once this one lands:
 
-- **TUI plan** (spec phase 3) — Spectre.Console menus, search screen, account management, and the "Import from previous version" action that calls `LegacyImporter`.
-- **Steam plan** (spec phase 4) — port and fix the existing client behind `IGameSource`.
-- **Epic plan** (spec phase 5) — OAuth, library paging, catalog name resolution, filtering. Deliberately last among the sources because its live response format is unverified.
-- **Release plan** (spec phase 6) — self-contained single-file build, GitHub Release, README rewrite, then the `git-filter-repo` history purge and force-push.
+- **TUI plan** (spec phase 3) â€” Spectre.Console menus, search screen, account management, and the "Import from previous version" action that calls `LegacyImporter`.
+- **Steam plan** (spec phase 4) â€” port and fix the existing client behind `IGameSource`.
+- **Epic plan** (spec phase 5) â€” OAuth, library paging, catalog name resolution, filtering. Deliberately last among the sources because its live response format is unverified.
+- **Release plan** (spec phase 6) â€” self-contained single-file build, GitHub Release, README rewrite, then the `git-filter-repo` history purge and force-push.
 
 The old `GameLister/` and `SteamAPIHandler/` trees are untouched by this plan and are removed in the TUI plan, once something replaces them.

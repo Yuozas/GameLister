@@ -9,12 +9,13 @@ one a game is actually on.
 ```
 Search (empty = back to menu): teraria
 
-┌──────────┬──────────┬──────────┬───────┐
-│ Game     │ Platform │ Account  │ Match │
-├──────────┼──────────┼──────────┼───────┤
-│ Terraria │ Steam    │ main_account │ ~88 % │
-│ TERA     │ Steam    │ main_account │ ~57 % │
-└──────────┴──────────┴──────────┴───────┘
+┌──────────┬──────────┬───────────┬───────┐
+│ Game     │ Platform │ Account   │ Match │
+├──────────┼──────────┼───────────┼───────┤
+│ Terraria │ Steam    │ main      │ ~88 % │
+│ TERA     │ Steam    │ alt       │ ~57 % │
+│ Control  │ Epic     │ epic-main │ ~41 % │
+└──────────┴──────────┴───────────┴───────┘
 ```
 
 Typos are fine — search ranks exact matches first, then prefixes, then fuzzy matches by

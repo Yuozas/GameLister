@@ -1,8 +1,8 @@
-# GameLister TUI Implementation Plan
+﻿# GameLister TUI Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** A runnable GameLister that opens on a menu, searches all 236 migrated games across platforms, manages accounts, and imports a v2.1 folder — with no memorized command phrases and no `Console.Clear()` as control flow.
+**Goal:** A runnable GameLister that opens on a menu, searches all 236 migrated games across platforms, manages accounts, and imports a v2.1 folder â€” with no memorized command phrases and no `Console.Clear()` as control flow.
 
 **Architecture:** A `GameLister.App` console project on top of the existing `GameLister.Core`. All mutable state lives in one testable `LibrarySession` that owns the `Library` and its store; screens are thin and stateless, taking the session and an `IAnsiConsole`. Spectre.Console owns rendering, so screens are testable with `Spectre.Console.Testing`.
 
@@ -15,10 +15,10 @@
 
 - All constraints from the foundation plan still apply: `net10.0`, nullable enabled, `TreatWarningsAsErrors`, no `out string badResponse`, no `async void`, exe-relative paths.
 - `Console.Clear()` is **never** used as control flow. Spectre owns the screen.
-- Screens never touch the filesystem directly — they go through `LibrarySession`.
+- Screens never touch the filesystem directly â€” they go through `LibrarySession`.
 - Every command handler returns `Task`, never `void`.
 - Exceptions are caught at exactly one place (`AppShell`), which renders the message; `--verbose` adds the stack trace.
-- Fetching is **out of scope** — Steam is phase 4, Epic phase 5. The Accounts screen shows a clearly-labelled "not available until the Steam source lands" notice rather than a dead menu entry.
+- Fetching is **out of scope** â€” Steam is phase 4, Epic phase 5. The Accounts screen shows a clearly-labelled "not available until the Steam source lands" notice rather than a dead menu entry.
 - No real account names or SteamID64 values in committed tests or fixtures.
 
 ---
@@ -65,7 +65,7 @@ dotnet add tests/GameLister.Tests/GameLister.Tests.csproj package Spectre.Consol
 dotnet add tests/GameLister.Tests/GameLister.Tests.csproj reference src/GameLister.App/GameLister.App.csproj
 ```
 
-Strip `TargetFramework`, `Nullable` and `ImplicitUsings` from the generated csproj — `Directory.Build.props` supplies them.
+Strip `TargetFramework`, `Nullable` and `ImplicitUsings` from the generated csproj â€” `Directory.Build.props` supplies them.
 
 - [ ] **Step 2: Write the failing test**
 
@@ -101,7 +101,7 @@ public class AppOptionsTests
 - [ ] **Step 3: Run to verify it fails**
 
 Run: `dotnet test --filter FullyQualifiedName~AppOptionsTests`
-Expected: FAIL — `AppOptions` does not exist.
+Expected: FAIL â€” `AppOptions` does not exist.
 
 - [ ] **Step 4: Implement `AppOptions`**
 
@@ -142,8 +142,8 @@ This is replaced in Task 4; it exists so the project is provably runnable now.
 
 - [ ] **Step 6: Run tests and the app**
 
-Run: `dotnet test --filter FullyQualifiedName~AppOptionsTests` → PASS (5 tests)
-Run: `dotnet run --project src/GameLister.App` → prints the banner and exits 0.
+Run: `dotnet test --filter FullyQualifiedName~AppOptionsTests` â†’ PASS (5 tests)
+Run: `dotnet run --project src/GameLister.App` â†’ prints the banner and exits 0.
 
 - [ ] **Step 7: Commit**
 
@@ -276,7 +276,7 @@ public sealed class LibrarySessionTests : IDisposable
 - [ ] **Step 2: Run to verify it fails**
 
 Run: `dotnet test --filter FullyQualifiedName~LibrarySessionTests`
-Expected: FAIL — `LibrarySession` does not exist.
+Expected: FAIL â€” `LibrarySession` does not exist.
 
 - [ ] **Step 3: Implement**
 
@@ -452,7 +452,7 @@ public class HitTableTests
 - [ ] **Step 2: Run to verify it fails**
 
 Run: `dotnet test --filter FullyQualifiedName~HitTableTests`
-Expected: FAIL — `HitTable` does not exist.
+Expected: FAIL â€” `HitTable` does not exist.
 
 - [ ] **Step 3: Implement `HitTable`**
 
@@ -702,7 +702,7 @@ public sealed class AccountsScreen(IAnsiConsole console, LibrarySession session)
 
         if (names.Count == 0) return;
 
-        // Bulk entry — the one item on the v2.1 Todo.md.
+        // Bulk entry â€” the one item on the v2.1 Todo.md.
         var games = target.Games
             .Concat(names.Select(n => new Game(n)))
             .DistinctBy(g => g.PlatformId ?? g.Name.ToLowerInvariant())
@@ -738,7 +738,7 @@ public sealed class AccountsScreen(IAnsiConsole console, LibrarySession session)
         }
 
         var choices = session.Current.Accounts
-            .Select(a => $"{a.Account.Platform} · {a.Account.Name}")
+            .Select(a => $"{a.Account.Platform} Â· {a.Account.Name}")
             .Append("Cancel")
             .ToArray();
 
@@ -828,7 +828,7 @@ public sealed class AppShell(IAnsiConsole console, LibrarySession session, AppOp
         {
             console.WriteLine();
             console.MarkupLine(
-                $"[grey]{session.Current.Accounts.Count} account(s) · " +
+                $"[grey]{session.Current.Accounts.Count} account(s) Â· " +
                 $"{session.TotalGames} game(s)[/]");
 
             var choice = console.Prompt(new SelectionPrompt<string>()
@@ -880,7 +880,7 @@ try
 }
 catch (Exception exception)
 {
-    // Startup failures only — everything after the shell starts is handled inside it.
+    // Startup failures only â€” everything after the shell starts is handled inside it.
     AnsiConsole.MarkupLine($"[red]{Markup.Escape(exception.Message)}[/]");
     if (options.Verbose) AnsiConsole.WriteException(exception);
     return 1;
@@ -889,8 +889,8 @@ catch (Exception exception)
 
 - [ ] **Step 6: Verify build and full suite**
 
-Run: `dotnet build` → 0 warnings
-Run: `dotnet test` → all pass (60 existing + 18 new)
+Run: `dotnet build` â†’ 0 warnings
+Run: `dotnet test` â†’ all pass (60 existing + 18 new)
 
 - [ ] **Step 7: Commit**
 
@@ -935,7 +935,7 @@ Get-ChildItem $source -File |
 Manual acceptance checklist:
 - Menu appears with arrow-key navigation; no command phrase is typed anywhere.
 - "Import from previous version" against `$out` reports 5 accounts and 236 games.
-- Header then reads `5 account(s) · 236 game(s)`.
+- Header then reads `5 account(s) Â· 236 game(s)`.
 - Searching `elden` puts `ELDEN RING` **first**, not last.
 - Searching a typo like `eldne` still finds it.
 - Searching nonsense reports "No games matched" and does not clear the screen.
@@ -962,5 +962,5 @@ Expected: all four original files present with unchanged sizes.
 ## Not in this plan
 
 - **Steam fetch** (spec phase 4) and **Epic OAuth** (spec phase 5). The Accounts screen states plainly that fetching is not available yet rather than offering a dead menu entry.
-- **Deleting `GameLister/` and `SteamAPIHandler/`** — the v2.1 trees stay until the Steam source has been ported out of them in phase 4.
+- **Deleting `GameLister/` and `SteamAPIHandler/`** â€” the v2.1 trees stay until the Steam source has been ported out of them in phase 4.
 - **Release packaging and the history purge** (spec phase 6).
