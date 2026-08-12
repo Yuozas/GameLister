@@ -1,0 +1,7 @@
+{
+  "responseMetadata": { "nextCursor": "CURSOR2" },
+  "records": [
+    { "namespace": "ns1", "catalogItemId": "cat-game-1", "appName": "app1" },
+    { "namespace": "ns2", "catalogItemId": "cat-dlc-1", "appName": "app2" }
+  ]
+}

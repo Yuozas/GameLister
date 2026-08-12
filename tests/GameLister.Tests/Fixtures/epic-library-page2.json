@@ -1,0 +1,7 @@
+{
+  "responseMetadata": {},
+  "records": [
+    { "namespace": "ns3", "catalogItemId": "cat-game-2", "appName": "app3" },
+    { "namespace": "ns4", "catalogItemId": "cat-asset-1", "appName": "app4" }
+  ]
+}

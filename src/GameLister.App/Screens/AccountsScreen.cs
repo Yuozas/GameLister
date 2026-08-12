@@ -1,21 +1,31 @@
 using GameLister.App.Rendering;
 using GameLister.Core.Model;
 using GameLister.Core.Results;
+using GameLister.Core.Secrets;
 using GameLister.Sources.Steam;
 using Spectre.Console;
 
 namespace GameLister.App.Screens;
 
-public sealed class AccountsScreen(IAnsiConsole console, LibrarySession session)
+/// <param name="epicLogin">
+/// A factory rather than an instance: the login screen is only constructed when the user
+/// actually asks for it, so nothing Epic-related is touched on the common paths.
+/// </param>
+public sealed class AccountsScreen(
+    IAnsiConsole console,
+    LibrarySession session,
+    ISecretStore secrets,
+    Func<EpicLoginScreen> epicLogin)
 {
     private const string AddSteam = "Add a Steam account";
+    private const string AddEpic = "Add or re-authenticate an Epic account";
     private const string AddManual = "Add a manual account";
     private const string AddGames = "Add games to an account";
     private const string Remove = "Remove an account";
     private const string Back = "Back";
     private const string Cancel = "Cancel";
 
-    public Task RunAsync()
+    public async Task RunAsync()
     {
         while (true)
         {
@@ -25,12 +35,16 @@ public sealed class AccountsScreen(IAnsiConsole console, LibrarySession session)
 
             var choice = console.Prompt(new SelectionPrompt<string>()
                 .Title("Accounts")
-                .AddChoices(AddSteam, AddManual, AddGames, Remove, Back));
+                .AddChoices(AddSteam, AddEpic, AddManual, AddGames, Remove, Back));
 
             switch (choice)
             {
                 case AddSteam:
                     AddSteamAccount();
+                    break;
+
+                case AddEpic:
+                    await epicLogin().RunAsync(CancellationToken.None).ConfigureAwait(false);
                     break;
 
                 case AddManual:
@@ -46,7 +60,7 @@ public sealed class AccountsScreen(IAnsiConsole console, LibrarySession session)
                     break;
 
                 default:
-                    return Task.CompletedTask;
+                    return;
             }
         }
     }
@@ -119,9 +133,14 @@ public sealed class AccountsScreen(IAnsiConsole console, LibrarySession session)
 
         if (!confirmed) return;
 
-        Report(
-            session.RemoveAccount(target.Account.Platform, target.Account.Id),
-            $"Removed '{target.Account.Name}'.");
+        var removed = session.RemoveAccount(target.Account.Platform, target.Account.Id);
+
+        // Drop the stored login too, or a removed Epic account leaves its refresh token
+        // — an account credential — sitting on disk forever.
+        if (removed.IsSuccess && target.Account.Platform == Platform.Epic)
+            secrets.Save(secrets.Load().WithoutEpic(target.Account.Id));
+
+        Report(removed, $"Removed '{target.Account.Name}'.");
     }
 
     private AccountLibrary? PickAccount(string title)

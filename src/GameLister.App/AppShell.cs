@@ -24,6 +24,7 @@ public sealed class AppShell(
     LibrarySession session,
     ISecretStore secrets,
     Func<IReadOnlyList<IGameSource>> sourceFactory,
+    Func<EpicLoginScreen> epicLoginFactory,
     AppOptions options)
 {
     private const string Search = "Search all games";
@@ -67,7 +68,7 @@ public sealed class AppShell(
     private Task RunScreenAsync(string choice) => choice switch
     {
         Search => new SearchScreen(console, session).RunAsync(),
-        Accounts => new AccountsScreen(console, session).RunAsync(),
+        Accounts => new AccountsScreen(console, session, secrets, epicLoginFactory).RunAsync(),
         Fetch => new FetchScreen(console, session, sourceFactory()).RunAsync(),
         Import => new ImportScreen(console, session).RunAsync(),
         Settings => new SettingsScreen(console, secrets).RunAsync(),

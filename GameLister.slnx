@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/GameLister.App/GameLister.App.csproj" />
     <Project Path="src/GameLister.Core/GameLister.Core.csproj" />
+    <Project Path="src/GameLister.Sources.Epic/GameLister.Sources.Epic.csproj" />
     <Project Path="src/GameLister.Sources.Steam/GameLister.Sources.Steam.csproj" />
   </Folder>
   <Folder Name="/tests/">

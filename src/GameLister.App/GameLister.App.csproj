@@ -18,6 +18,7 @@
   <ItemGroup>
     <ProjectReference Include="..\GameLister.Core\GameLister.Core.csproj" />
     <ProjectReference Include="..\GameLister.Sources.Steam\GameLister.Sources.Steam.csproj" />
+    <ProjectReference Include="..\GameLister.Sources.Epic\GameLister.Sources.Epic.csproj" />
   </ItemGroup>
 
   <ItemGroup>

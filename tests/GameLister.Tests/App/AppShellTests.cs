@@ -1,7 +1,9 @@
 ﻿using GameLister.App;
+using GameLister.App.Screens;
 using GameLister.Core.Model;
 using GameLister.Core.Sources;
 using GameLister.Core.Storage;
+using GameLister.Sources.Epic;
 using Spectre.Console.Testing;
 
 namespace GameLister.Tests.App;
@@ -38,8 +40,18 @@ public sealed class AppShellTests : IDisposable
         TestConsole console,
         LibrarySession session,
         IReadOnlyList<IGameSource>? sources = null)
-        => new(console, session, new InMemorySecretStore(),
-               () => sources ?? [], new AppOptions(false));
+    {
+        var secrets = new InMemorySecretStore();
+
+        return new AppShell(
+            console,
+            session,
+            secrets,
+            () => sources ?? [],
+            () => new EpicLoginScreen(
+                console, session, secrets, new EpicAuthClient(new HttpClient())),
+            new AppOptions(Verbose: false, Diagnose: false));
+    }
 
     private static void SelectMenuItem(TestConsole console, int index)
     {

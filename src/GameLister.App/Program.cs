@@ -1,7 +1,9 @@
 using GameLister.App;
+using GameLister.App.Screens;
 using GameLister.Core.Secrets;
 using GameLister.Core.Sources;
 using GameLister.Core.Storage;
+using GameLister.Sources.Epic;
 using GameLister.Sources.Steam;
 using Spectre.Console;
 
@@ -15,18 +17,34 @@ try
     // One client for the whole process, not one per request as v2.1 did.
     using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
 
+    var epicAuth = new EpicAuthClient(http);
+    var epicLibrary = new EpicLibraryClient(http);
+
+    // Re-evaluated per fetch, so saving a key or signing in takes effect without a restart.
     IReadOnlyList<IGameSource> BuildSources()
     {
-        var key = secrets.Load().SteamApiKey;
-        return string.IsNullOrWhiteSpace(key)
-            ? []
-            : new IGameSource[] { new SteamGameSource(http, key) };
+        var current = secrets.Load();
+        var sources = new List<IGameSource>();
+
+        if (!string.IsNullOrWhiteSpace(current.SteamApiKey))
+            sources.Add(new SteamGameSource(http, current.SteamApiKey));
+
+        if (current.HasAnyEpicAccount)
+            sources.Add(new EpicGameSource(epicAuth, epicLibrary, secrets));
+
+        return sources;
     }
 
     AnsiConsole.Write(new FigletText("GameLister").Color(Color.SteelBlue));
     FirstRunImport.Offer(AnsiConsole.Console, session, AppPaths.BaseDirectory);
 
-    await new AppShell(AnsiConsole.Console, session, secrets, BuildSources, options).RunAsync();
+    await new AppShell(
+        AnsiConsole.Console,
+        session,
+        secrets,
+        BuildSources,
+        () => new EpicLoginScreen(AnsiConsole.Console, session, secrets, epicAuth),
+        options).RunAsync();
 
     return 0;
 }
