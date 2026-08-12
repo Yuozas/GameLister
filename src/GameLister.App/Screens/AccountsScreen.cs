@@ -100,12 +100,8 @@ public sealed class AccountsScreen(IAnsiConsole console, LibrarySession session)
 
         // Bulk entry — the single item on the v2.1 Todo.md, which asked for saving
         // multiple games without walking the command list again each time.
-        var games = target.Games
-            .Concat(names.Select(n => new Game(n)))
-            .DistinctBy(g => g.PlatformId ?? g.Name.ToLowerInvariant())
-            .ToArray();
-
-        var added = games.Length - target.Games.Count;
+        var games = GameMerge.Merge(target.Games, [.. names.Select(n => new Game(n))]);
+        var added = games.Count - target.Games.Count;
 
         Report(
             session.ReplaceGames(target.Account.Platform, target.Account.Id, games),

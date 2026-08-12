@@ -73,15 +73,13 @@ public static class FetchService
                 continue;
             }
 
-            var merged = (existing?.Games ?? [])
-                .UnionBy(fetched.Games, g => g.PlatformId ?? g.Name.ToLowerInvariant())
-                .ToArray();
+            var merged = GameMerge.Merge(existing?.Games ?? [], fetched.Games);
 
             var updated = library.WithGames(account.Platform, account.Id, merged);
             if (updated.IsSuccess) library = updated.Value;
 
             outcomes.Add(new FetchOutcome(
-                account, merged.Length - before, merged.Length, fetched.Warning, null));
+                account, merged.Count - before, merged.Count, fetched.Warning, null));
         }
 
         // A single write for the entire run.

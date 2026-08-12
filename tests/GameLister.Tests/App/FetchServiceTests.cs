@@ -125,6 +125,50 @@ public sealed class FetchServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task FetchAll_MigratedGamesWithoutIds_DoNotDuplicateOnFirstFetch()
+    {
+        // Regression: v2.1-imported games carry no PlatformId, Steam-fetched games do.
+        // Keying on "PlatformId ?? Name" split them across two key spaces, so the first
+        // real fetch duplicated every migrated game.
+        var session = WithSteamAccount(NewSession(), "76561190000000001", "tester");
+        session.ReplaceGames(Platform.Steam, "76561190000000001",
+        [
+            new Game("Terraria"),
+            new Game("ELDEN RING"),
+        ]);
+
+        var source = new FakeSource(Platform.Steam, _ => GameFetchResult.Ok(
+        [
+            new Game("Terraria", "105600"),
+            new Game("Elden Ring", "1245620"),
+        ]));
+
+        var outcomes = await FetchService.FetchAllAsync(
+            session, [source], null, CancellationToken.None);
+
+        Assert.Equal(2, session.TotalGames);
+        Assert.Equal(0, outcomes[0].Added);
+    }
+
+    [Fact]
+    public async Task FetchAll_RepairsALibraryThatAlreadyContainsDuplicates()
+    {
+        var session = WithSteamAccount(NewSession(), "76561190000000001", "tester");
+        session.ReplaceGames(Platform.Steam, "76561190000000001",
+        [
+            new Game("Terraria"),
+            new Game("Terraria", "105600"),
+        ]);
+
+        var source = new FakeSource(
+            Platform.Steam, _ => GameFetchResult.Ok([new Game("Terraria", "105600")]));
+
+        await FetchService.FetchAllAsync(session, [source], null, CancellationToken.None);
+
+        Assert.Equal(1, session.TotalGames);
+    }
+
+    [Fact]
     public async Task FetchAll_ReportsProgressPerAccount()
     {
         var session = WithSteamAccount(NewSession(), "76561190000000001", "tester");

@@ -91,19 +91,12 @@ public sealed class Library
                 continue;
             }
 
-            var games = merged[index].Games.UnionBy(incoming.Games, GameKey).ToArray();
+            var games = GameMerge.Merge(merged[index].Games, incoming.Games);
             merged[index] = merged[index] with { Games = games };
         }
 
         return With(merged);
     }
-
-    /// <summary>
-    /// Prefers the platform id when present, since display titles change; falls back
-    /// to a case-folded name for manually entered games, which have no id.
-    /// </summary>
-    private static string GameKey(Game game) =>
-        game.PlatformId ?? game.Name.ToLowerInvariant();
 
     private Library With(IReadOnlyList<AccountLibrary> accounts) =>
         new() { SchemaVersion = SchemaVersion, Accounts = accounts };
