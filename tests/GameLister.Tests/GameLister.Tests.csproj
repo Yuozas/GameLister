@@ -5,6 +5,11 @@
 
   <PropertyGroup>
     <IsPackable>false</IsPackable>
+    <!-- CA1707 forbids underscores in member names. Test methods use the
+         Method_Scenario_Expectation convention, which is what makes a failing
+         test name self-explanatory. Scoped to this project; production code
+         still enforces the rule. -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
