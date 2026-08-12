@@ -83,6 +83,22 @@ public class GameSearchTests
         => Assert.Empty(GameSearch.Search(BuildLibrary(), "   "));
 
     [Fact]
+    public void Search_NonsenseQueryReturnsNothing()
+    {
+        // Regression: at a 0.45 threshold "zzzznothing" matched the game "Everything".
+        Assert.Empty(GameSearch.Search(BuildLibrary(), "zzzznothing"));
+        Assert.Empty(GameSearch.Search(BuildLibrary(), "qqqqqqqqqq"));
+    }
+
+    [Fact]
+    public void Search_RealTypoStillMatchesDespiteTheHigherThreshold()
+    {
+        var hits = GameSearch.Search(BuildLibrary(), "vrchta");
+
+        Assert.Contains(hits, h => h.Game.Name == "VRChat");
+    }
+
+    [Fact]
     public void Search_OrdersBySimilarityDescendingWithinTier()
     {
         var hits = GameSearch.Search(BuildLibrary(), "elden");

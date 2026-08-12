@@ -15,7 +15,13 @@ public static class GameSearch
     /// <summary>
     /// Fuzzy hits below this similarity are dropped rather than padding results with noise.
     /// </summary>
-    private const double FuzzyThreshold = 0.45;
+    /// <remarks>
+    /// Raised from 0.45 after real use: searching "zzzznothing" returned "Everything" at
+    /// 45%, which is not a match — at that similarity most characters differ. 0.55 keeps
+    /// genuine typos ("teraria" finds both Terraria at 88% and TERA at 57%) while letting
+    /// a nonsense query correctly return nothing.
+    /// </remarks>
+    private const double FuzzyThreshold = 0.55;
 
     public const int DefaultLimit = 20;
 

@@ -14,8 +14,28 @@ try
     var secrets = new DpapiSecretStore();
     var session = new LibrarySession(new JsonLibraryStore(), secrets);
 
+    // `GameLister elden` prints results and exits — no banner, no menu.
+    if (options.IsOneShotSearch)
+        return OneShotSearch.Run(AnsiConsole.Console, session, options.Query!);
+
     // One client for the whole process, not one per request as v2.1 did.
-    using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+    // Under --diagnose the pipeline gains a logging handler, so the Steam and Epic
+    // clients need no diagnostic code of their own and cannot forget to redact.
+    HttpMessageHandler pipeline = new HttpClientHandler();
+
+    if (options.Diagnose)
+    {
+        pipeline = new DiagnosticHandler(
+            line => AnsiConsole.MarkupLine($"[grey]{Markup.Escape(line)}[/]"))
+        {
+            InnerHandler = pipeline,
+        };
+    }
+
+    using var http = new HttpClient(pipeline, disposeHandler: true)
+    {
+        Timeout = TimeSpan.FromSeconds(30),
+    };
 
     var epicAuth = new EpicAuthClient(http);
     var epicLibrary = new EpicLibraryClient(http);

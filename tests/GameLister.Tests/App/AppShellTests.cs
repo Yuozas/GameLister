@@ -50,7 +50,7 @@ public sealed class AppShellTests : IDisposable
             () => sources ?? [],
             () => new EpicLoginScreen(
                 console, session, secrets, new EpicAuthClient(new HttpClient())),
-            new AppOptions(Verbose: false, Diagnose: false));
+            new AppOptions(Verbose: false, Diagnose: false, Query: null));
     }
 
     private static void SelectMenuItem(TestConsole console, int index)
