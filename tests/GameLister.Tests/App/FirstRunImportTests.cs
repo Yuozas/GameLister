@@ -1,4 +1,4 @@
-using GameLister.App;
+﻿using GameLister.App;
 using GameLister.Core.Model;
 using GameLister.Core.Storage;
 using Spectre.Console.Testing;
@@ -10,10 +10,12 @@ public sealed class FirstRunImportTests : IDisposable
     private readonly string _directory =
         Directory.CreateTempSubdirectory("gamelister-firstrun").FullName;
 
+    private readonly InMemorySecretStore _secrets = new();
+
     public void Dispose() => Directory.Delete(_directory, recursive: true);
 
     private LibrarySession NewSession() =>
-        new(new JsonLibraryStore(Path.Combine(_directory, "library.json")));
+        new(new JsonLibraryStore(Path.Combine(_directory, "library.json")), _secrets);
 
     private static TestConsole NewConsole()
     {
@@ -93,3 +95,4 @@ public sealed class FirstRunImportTests : IDisposable
         Assert.Empty(console.Output);
     }
 }
+

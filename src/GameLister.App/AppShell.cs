@@ -1,4 +1,6 @@
 using GameLister.App.Screens;
+using GameLister.Core.Secrets;
+using GameLister.Core.Sources;
 using Spectre.Console;
 
 namespace GameLister.App;
@@ -13,11 +15,22 @@ namespace GameLister.App;
 /// Note also what is absent: <c>Console.Clear()</c>. v2.1 used it as control flow, and
 /// because success was misreported as an error it fired once per saved game.
 /// </remarks>
-public sealed class AppShell(IAnsiConsole console, LibrarySession session, AppOptions options)
+/// <param name="sourceFactory">
+/// Re-evaluated per fetch so that saving an API key in Settings takes effect without
+/// restarting the app.
+/// </param>
+public sealed class AppShell(
+    IAnsiConsole console,
+    LibrarySession session,
+    ISecretStore secrets,
+    Func<IReadOnlyList<IGameSource>> sourceFactory,
+    AppOptions options)
 {
     private const string Search = "Search all games";
     private const string Accounts = "Browse accounts";
+    private const string Fetch = "Fetch / refresh games";
     private const string Import = "Import from previous version";
+    private const string Settings = "Settings";
     private const string Quit = "Quit";
 
     public async Task RunAsync()
@@ -31,13 +44,13 @@ public sealed class AppShell(IAnsiConsole console, LibrarySession session, AppOp
 
             var choice = console.Prompt(new SelectionPrompt<string>()
                 .Title("What would you like to do?")
-                .AddChoices(Search, Accounts, Import, Quit));
+                .AddChoices(Search, Accounts, Fetch, Import, Settings, Quit));
 
             if (choice == Quit) return;
 
             try
             {
-                await RunScreenAsync(choice);
+                await RunScreenAsync(choice).ConfigureAwait(false);
             }
             catch (Exception exception)
             {
@@ -55,7 +68,9 @@ public sealed class AppShell(IAnsiConsole console, LibrarySession session, AppOp
     {
         Search => new SearchScreen(console, session).RunAsync(),
         Accounts => new AccountsScreen(console, session).RunAsync(),
+        Fetch => new FetchScreen(console, session, sourceFactory()).RunAsync(),
         Import => new ImportScreen(console, session).RunAsync(),
+        Settings => new SettingsScreen(console, secrets).RunAsync(),
         _ => Task.CompletedTask,
     };
 }

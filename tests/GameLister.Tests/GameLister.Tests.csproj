@@ -5,6 +5,8 @@
 
   <PropertyGroup>
     <IsPackable>false</IsPackable>
+    <!-- Matches GameLister.App, which is Windows-only because of DPAPI. -->
+    <TargetFramework>net10.0-windows</TargetFramework>
     <!-- CA1707 forbids underscores in member names. Test methods use the
          Method_Scenario_Expectation convention, which is what makes a failing
          test name self-explanatory. Scoped to this project; production code
@@ -31,6 +33,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\GameLister.Core\GameLister.Core.csproj" />
     <ProjectReference Include="..\..\src\GameLister.App\GameLister.App.csproj" />
+    <ProjectReference Include="..\..\src\GameLister.Sources.Steam\GameLister.Sources.Steam.csproj" />
   </ItemGroup>
 
 </Project>

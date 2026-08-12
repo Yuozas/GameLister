@@ -8,10 +8,16 @@
     <AssemblyName>GameLister</AssemblyName>
     <RootNamespace>GameLister.App</RootNamespace>
     <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Deliberately overrides Directory.Build.props. Secrets are protected with
+         Windows DPAPI, so this executable genuinely is Windows-only and should say
+         so rather than have CA1416 suppressed at each call site. Core and
+         Sources.Steam stay portable net10.0. -->
+    <TargetFramework>net10.0-windows</TargetFramework>
   </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\GameLister.Core\GameLister.Core.csproj" />
+    <ProjectReference Include="..\GameLister.Sources.Steam\GameLister.Sources.Steam.csproj" />
   </ItemGroup>
 
   <ItemGroup>

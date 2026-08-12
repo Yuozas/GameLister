@@ -1,12 +1,14 @@
 using GameLister.App.Rendering;
 using GameLister.Core.Model;
 using GameLister.Core.Results;
+using GameLister.Sources.Steam;
 using Spectre.Console;
 
 namespace GameLister.App.Screens;
 
 public sealed class AccountsScreen(IAnsiConsole console, LibrarySession session)
 {
+    private const string AddSteam = "Add a Steam account";
     private const string AddManual = "Add a manual account";
     private const string AddGames = "Add games to an account";
     private const string Remove = "Remove an account";
@@ -20,17 +22,17 @@ public sealed class AccountsScreen(IAnsiConsole console, LibrarySession session)
             console.WriteLine();
             AccountTable.Render(console, session.Current);
             console.WriteLine();
-            console.MarkupLine(
-                "[grey]Fetching from Steam and Epic is not wired up yet - those sources " +
-                "land in the next phases.[/]");
-            console.WriteLine();
 
             var choice = console.Prompt(new SelectionPrompt<string>()
                 .Title("Accounts")
-                .AddChoices(AddManual, AddGames, Remove, Back));
+                .AddChoices(AddSteam, AddManual, AddGames, Remove, Back));
 
             switch (choice)
             {
+                case AddSteam:
+                    AddSteamAccount();
+                    break;
+
                 case AddManual:
                     AddManualAccount();
                     break;
@@ -47,6 +49,27 @@ public sealed class AccountsScreen(IAnsiConsole console, LibrarySession session)
                     return Task.CompletedTask;
             }
         }
+    }
+
+    private void AddSteamAccount()
+    {
+        var name = console.Prompt(new TextPrompt<string>("Steam account name:").AllowEmpty());
+        if (string.IsNullOrWhiteSpace(name)) return;
+
+        // Validated here rather than mid-fetch: v2.1 called long.Parse during the fetch
+        // and let a blanket catch turn a typo into "unhandled exception".
+        var id = console.Prompt(
+            new TextPrompt<string>("SteamID64 [grey](17 digits, empty cancels)[/]:")
+                .AllowEmpty()
+                .Validate(value => string.IsNullOrWhiteSpace(value) || SteamId.IsValid(value)
+                    ? ValidationResult.Success()
+                    : ValidationResult.Error("[red]A SteamID64 is exactly 17 digits.[/]")));
+
+        if (string.IsNullOrWhiteSpace(id)) return;
+
+        Report(
+            session.AddAccount(Platform.Steam, id, name),
+            $"Added Steam account '{name.Trim()}'.");
     }
 
     private void AddManualAccount()

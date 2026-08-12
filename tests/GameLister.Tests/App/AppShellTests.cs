@@ -1,5 +1,6 @@
-using GameLister.App;
+﻿using GameLister.App;
 using GameLister.Core.Model;
+using GameLister.Core.Sources;
 using GameLister.Core.Storage;
 using Spectre.Console.Testing;
 
@@ -11,13 +12,19 @@ namespace GameLister.Tests.App;
 /// </summary>
 public sealed class AppShellTests : IDisposable
 {
+    // Menu order: Search, Accounts, Fetch, Import, Settings, Quit.
+    private const int MenuSearch = 0;
+    private const int MenuFetch = 2;
+    private const int MenuImport = 3;
+    private const int MenuQuit = 5;
+
     private readonly string _directory =
         Directory.CreateTempSubdirectory("gamelister-shell").FullName;
 
     public void Dispose() => Directory.Delete(_directory, recursive: true);
 
     private LibrarySession NewSession() =>
-        new(new JsonLibraryStore(Path.Combine(_directory, "library.json")));
+        new(new JsonLibraryStore(Path.Combine(_directory, "library.json")), new InMemorySecretStore());
 
     private static TestConsole NewConsole()
     {
@@ -27,7 +34,13 @@ public sealed class AppShellTests : IDisposable
         return console;
     }
 
-    /// <summary>Menu order: Search, Accounts, Import, Quit.</summary>
+    private static AppShell NewShell(
+        TestConsole console,
+        LibrarySession session,
+        IReadOnlyList<IGameSource>? sources = null)
+        => new(console, session, new InMemorySecretStore(),
+               () => sources ?? [], new AppOptions(false));
+
     private static void SelectMenuItem(TestConsole console, int index)
     {
         for (var i = 0; i < index; i++)
@@ -40,9 +53,9 @@ public sealed class AppShellTests : IDisposable
     public async Task Shell_QuitsFromMenu()
     {
         var console = NewConsole();
-        SelectMenuItem(console, 3);
+        SelectMenuItem(console, MenuQuit);
 
-        await new AppShell(console, NewSession(), new AppOptions(false)).RunAsync();
+        await NewShell(console, NewSession()).RunAsync();
 
         Assert.Contains("What would you like to do?", console.Output, StringComparison.Ordinal);
     }
@@ -55,9 +68,9 @@ public sealed class AppShellTests : IDisposable
         session.ReplaceGames(Platform.Manual, "shelf", [new Game("Elden Ring")]);
 
         var console = NewConsole();
-        SelectMenuItem(console, 3);
+        SelectMenuItem(console, MenuQuit);
 
-        await new AppShell(console, session, new AppOptions(false)).RunAsync();
+        await NewShell(console, session).RunAsync();
 
         Assert.Contains("1 account(s)", console.Output, StringComparison.Ordinal);
         Assert.Contains("1 game(s)", console.Output, StringComparison.Ordinal);
@@ -72,12 +85,12 @@ public sealed class AppShellTests : IDisposable
             Platform.Manual, "shelf", [new Game("Elden Ring"), new Game("VRChat")]);
 
         var console = NewConsole();
-        SelectMenuItem(console, 0);                 // Search
+        SelectMenuItem(console, MenuSearch);
         console.Input.PushTextWithEnter("elden");   // query
-        console.Input.PushKey(ConsoleKey.Enter);    // empty query returns to menu
-        SelectMenuItem(console, 3);                 // Quit
+        console.Input.PushKey(ConsoleKey.Enter);    // empty query returns to the menu
+        SelectMenuItem(console, MenuQuit);
 
-        await new AppShell(console, session, new AppOptions(false)).RunAsync();
+        await NewShell(console, session).RunAsync();
 
         Assert.Contains("Elden Ring", console.Output, StringComparison.Ordinal);
         Assert.DoesNotContain("VRChat", console.Output, StringComparison.Ordinal);
@@ -95,11 +108,11 @@ public sealed class AppShellTests : IDisposable
         var session = NewSession();
         var console = NewConsole();
 
-        SelectMenuItem(console, 2);                 // Import
-        console.Input.PushTextWithEnter(legacy);    // folder
-        SelectMenuItem(console, 3);                 // Quit
+        SelectMenuItem(console, MenuImport);
+        console.Input.PushTextWithEnter(legacy);
+        SelectMenuItem(console, MenuQuit);
 
-        await new AppShell(console, session, new AppOptions(false)).RunAsync();
+        await NewShell(console, session).RunAsync();
 
         Assert.Contains("Imported.", console.Output, StringComparison.Ordinal);
         Assert.Equal(3, session.Current.Accounts.Count);
@@ -111,12 +124,73 @@ public sealed class AppShellTests : IDisposable
     {
         var console = NewConsole();
 
-        SelectMenuItem(console, 2);                                       // Import
-        console.Input.PushTextWithEnter(Path.Combine(_directory, "nope")); // bad folder
-        SelectMenuItem(console, 3);                                       // Quit
+        SelectMenuItem(console, MenuImport);
+        console.Input.PushTextWithEnter(Path.Combine(_directory, "nope"));
+        SelectMenuItem(console, MenuQuit);
 
-        await new AppShell(console, NewSession(), new AppOptions(false)).RunAsync();
+        await NewShell(console, NewSession()).RunAsync();
 
         Assert.Contains("does not exist", console.Output, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public async Task Shell_FetchWithNoApiKey_ExplainsRatherThanFailing()
+    {
+        var console = NewConsole();
+
+        SelectMenuItem(console, MenuFetch);
+        SelectMenuItem(console, MenuQuit);
+
+        await NewShell(console, NewSession()).RunAsync();
+
+        Assert.Contains("No sources are configured", console.Output, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Shell_FetchUpdatesLibraryAndReportsPerAccount()
+    {
+        var session = NewSession();
+        session.AddAccount(Platform.Steam, "76561190000000001", "tester");
+
+        var source = new FakeGameSource(
+            Platform.Steam, _ => GameFetchResult.Ok([new Game("Terraria", "100001")]));
+
+        var console = NewConsole();
+        SelectMenuItem(console, MenuFetch);
+        SelectMenuItem(console, MenuQuit);
+
+        await NewShell(console, session, [source]).RunAsync();
+
+        Assert.Equal(1, session.TotalGames);
+        Assert.Contains("tester", console.Output, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Shell_FetchFailure_ReportsWithoutCrashing()
+    {
+        var session = NewSession();
+        session.AddAccount(Platform.Steam, "76561190000000001", "tester");
+
+        var source = new FakeGameSource(
+            Platform.Steam, _ => throw new GameSourceException("Steam said no"));
+
+        var console = NewConsole();
+        SelectMenuItem(console, MenuFetch);
+        SelectMenuItem(console, MenuQuit);
+
+        await NewShell(console, session, [source]).RunAsync();
+
+        Assert.Contains("Steam said no", console.Output, StringComparison.Ordinal);
+    }
+
+    private sealed class FakeGameSource(
+        Platform platform, Func<Account, GameFetchResult> handler) : IGameSource
+    {
+        public Platform Platform => platform;
+
+        public Task<GameFetchResult> FetchOwnedGamesAsync(
+            Account account, CancellationToken cancellationToken)
+            => Task.FromResult(handler(account));
+    }
 }
+

@@ -2,6 +2,7 @@ using GameLister.Core.Migration;
 using GameLister.Core.Model;
 using GameLister.Core.Results;
 using GameLister.Core.Search;
+using GameLister.Core.Secrets;
 using GameLister.Core.Storage;
 
 namespace GameLister.App;
@@ -17,12 +18,15 @@ namespace GameLister.App;
 public sealed class LibrarySession
 {
     private readonly ILibraryStore _store;
+    private readonly ISecretStore _secrets;
 
-    public LibrarySession(ILibraryStore store)
+    public LibrarySession(ILibraryStore store, ISecretStore secrets)
     {
         ArgumentNullException.ThrowIfNull(store);
+        ArgumentNullException.ThrowIfNull(secrets);
 
         _store = store;
+        _secrets = secrets;
         Current = store.Load();
     }
 
@@ -43,8 +47,33 @@ public sealed class LibrarySession
         return Commit(Current.WithAccount(new Account(Platform.Manual, trimmed, trimmed)));
     }
 
+    public Result AddAccount(Platform platform, string id, string name)
+    {
+        if (string.IsNullOrWhiteSpace(id))
+            return Result.Failure("Account id must not be empty.");
+
+        if (string.IsNullOrWhiteSpace(name))
+            return Result.Failure("Account name must not be empty.");
+
+        return Commit(Current.WithAccount(new Account(platform, id.Trim(), name.Trim())));
+    }
+
     public Result RemoveAccount(Platform platform, string id)
         => Commit(Current.WithoutAccount(platform, id));
+
+    /// <summary>
+    /// Replaces the whole library and persists it once. Used by bulk operations such as
+    /// a fetch across every account, which must not write per game.
+    /// </summary>
+    public Result ReplaceAll(Library library)
+    {
+        ArgumentNullException.ThrowIfNull(library);
+
+        Current = library;
+        _store.Save(Current);
+
+        return Result.Success();
+    }
 
     public Result ReplaceGames(Platform platform, string id, IReadOnlyList<Game> games)
         => Commit(Current.WithGames(platform, id, games));
@@ -62,6 +91,15 @@ public sealed class LibrarySession
 
         Current = outcome.Value.Library;
         _store.Save(Current);
+
+        // Carry the v2.1 plaintext API key into encrypted storage, so migrating does not
+        // silently cost you the key you already had.
+        if (!string.IsNullOrWhiteSpace(outcome.Value.SteamApiKey))
+        {
+            var existing = _secrets.Load();
+            if (string.IsNullOrWhiteSpace(existing.SteamApiKey))
+                _secrets.Save(existing with { SteamApiKey = outcome.Value.SteamApiKey });
+        }
 
         return Result.Success();
     }

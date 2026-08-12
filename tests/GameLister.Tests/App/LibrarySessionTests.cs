@@ -1,5 +1,6 @@
-using GameLister.App;
+﻿using GameLister.App;
 using GameLister.Core.Model;
+using GameLister.Core.Secrets;
 using GameLister.Core.Storage;
 
 namespace GameLister.Tests.App;
@@ -9,11 +10,13 @@ public sealed class LibrarySessionTests : IDisposable
     private readonly string _directory =
         Directory.CreateTempSubdirectory("gamelister-session").FullName;
 
+    private readonly InMemorySecretStore _secrets = new();
+
     private string LibraryPath => Path.Combine(_directory, "library.json");
 
     public void Dispose() => Directory.Delete(_directory, recursive: true);
 
-    private LibrarySession NewSession() => new(new JsonLibraryStore(LibraryPath));
+    private LibrarySession NewSession() => new(new JsonLibraryStore(LibraryPath), _secrets);
 
     [Fact]
     public void AddManualAccount_PersistsImmediately()
@@ -96,4 +99,41 @@ public sealed class LibrarySessionTests : IDisposable
     [Fact]
     public void ImportFrom_MissingFolder_Fails()
         => Assert.False(NewSession().ImportFrom(Path.Combine(_directory, "nope")).IsSuccess);
+
+    [Fact]
+    public void ImportFrom_CarriesLegacyApiKeyIntoSecretStore()
+    {
+        // Migrating must not silently cost the user the API key they already had.
+        var legacy = Path.Combine(_directory, "v21");
+        Directory.CreateDirectory(legacy);
+        File.Copy(
+            Path.Combine("Fixtures", "legacy-steam.json"),
+            Path.Combine(legacy, "SteamGamesOwned.hahaha69joke"));
+        File.Copy(
+            Path.Combine("Fixtures", "legacy-apikey.json"),
+            Path.Combine(legacy, "apiKey.topSecret"));
+
+        Assert.True(NewSession().ImportFrom(legacy).IsSuccess);
+        Assert.Equal("FAKEAPIKEY0000000000000000000000", _secrets.Load().SteamApiKey);
+    }
+
+    [Fact]
+    public void ImportFrom_DoesNotOverwriteAnExistingApiKey()
+    {
+        _secrets.Save(new AppSecrets("KEY-I-ALREADY-SET", null));
+
+        var legacy = Path.Combine(_directory, "v21");
+        Directory.CreateDirectory(legacy);
+        File.Copy(
+            Path.Combine("Fixtures", "legacy-steam.json"),
+            Path.Combine(legacy, "SteamGamesOwned.hahaha69joke"));
+        File.Copy(
+            Path.Combine("Fixtures", "legacy-apikey.json"),
+            Path.Combine(legacy, "apiKey.topSecret"));
+
+        NewSession().ImportFrom(legacy);
+
+        Assert.Equal("KEY-I-ALREADY-SET", _secrets.Load().SteamApiKey);
+    }
 }
+
