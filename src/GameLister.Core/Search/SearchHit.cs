@@ -13,7 +13,12 @@ public enum MatchKind
     /// <summary>The query matched the initials of the title, as in "gta".</summary>
     Acronym = 4,
 
-    Fuzzy = 5,
+    /// <summary>
+    /// The query threaded through the title in order, as in "bfv" for Battlefield V.
+    /// </summary>
+    Subsequence = 5,
+
+    Fuzzy = 6,
 }
 
 /// <summary>One ranked search result, and which account owns it.</summary>

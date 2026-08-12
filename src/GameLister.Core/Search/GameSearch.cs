@@ -28,6 +28,12 @@ public static class GameSearch
     /// </summary>
     private const int MinAcronymQueryLength = 2;
 
+    /// <summary>
+    /// Subsequence hits below this are letters that merely happen to appear in order,
+    /// rather than a plausible abbreviation.
+    /// </summary>
+    private const double SubsequenceThreshold = 0.4;
+
     public const int DefaultLimit = 20;
 
     public static IReadOnlyList<SearchHit> Search(
@@ -96,6 +102,11 @@ public static class GameSearch
                 return (MatchKind.Acronym, Levenshtein.Similarity(acronym, normalizedQuery));
             }
         }
+
+        // "bfv" for Battlefield V — letters taken from inside words, which initials miss.
+        var subsequence = StringMatching.SubsequenceScore(gameName, normalizedQuery);
+        if (subsequence >= SubsequenceThreshold)
+            return (MatchKind.Subsequence, subsequence.Value);
 
         return similarity >= FuzzyThreshold ? (MatchKind.Fuzzy, similarity) : null;
     }

@@ -74,6 +74,8 @@ public static class HitTable
         MatchKind.StartsWith => "prefix",
         MatchKind.Contains => "contains",
         MatchKind.AllWords => "all words",
+        MatchKind.Acronym => "initials",
+        MatchKind.Subsequence => "abbrev",
         _ => $"~{hit.Similarity:P0}",
     };
 
