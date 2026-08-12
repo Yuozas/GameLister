@@ -40,28 +40,75 @@ public sealed class EpicLoginScreen(
         console.MarkupLine($"   [blue underline]{EpicAuthClient.RedirectUrl}[/]");
         console.WriteLine();
         console.MarkupLine(
-            "[green]3.[/] It shows a page of JSON. Copy the value of " +
-            "[yellow]authorizationCode[/] and paste it below.");
+            "[green]3.[/] It shows a page of JSON. Select the whole line and paste it below - " +
+            "the code is picked out for you.");
+        console.WriteLine();
+        console.MarkupLine(
+            "[grey]Codes are single-use and expire within minutes, so paste it promptly.[/]");
         console.WriteLine();
 
-        var code = console.Prompt(
-            new TextPrompt<string>("Authorization code [grey](empty cancels)[/]:")
-                .AllowEmpty()
-                .Secret());
+        var epicSession = await PromptAndExchangeAsync(cancellationToken).ConfigureAwait(false);
+        if (epicSession is null) return;
 
-        if (string.IsNullOrWhiteSpace(code)) return;
+        Persist(epicSession);
+    }
 
-        var session_ = await auth
-            .ExchangeAuthorizationCodeAsync(code.Trim(), cancellationToken)
-            .ConfigureAwait(false);
+    /// <summary>
+    /// Loops until a code is accepted or the user gives up, so a mistyped or expired code
+    /// does not cost a walk back through the menu.
+    /// </summary>
+    private async Task<EpicSession?> PromptAndExchangeAsync(CancellationToken cancellationToken)
+    {
+        while (true)
+        {
+            var pasted = console.Prompt(
+                new TextPrompt<string>("Paste here [grey](empty cancels)[/]:").AllowEmpty());
 
-        secrets.Save(secrets.Load().WithEpic(session_.AccountId, session_.Tokens));
+            if (string.IsNullOrWhiteSpace(pasted)) return null;
 
-        var existing = session.Current.Find(Platform.Epic, session_.AccountId);
+            var code = EpicAuthCode.Extract(pasted);
+
+            if (!EpicAuthCode.LooksValid(code))
+            {
+                console.MarkupLine(
+                    "[red]No authorization code found in that.[/] [grey]Expected a " +
+                    "32-character code. Paste the whole JSON line, the redirect URL, or " +
+                    "just the code itself.[/]");
+
+                continue;
+            }
+
+            // Confirms extraction worked without echoing a credential.
+            console.MarkupLine("[grey]Found a 32-character code. Exchanging...[/]");
+
+            try
+            {
+                return await auth
+                    .ExchangeAuthorizationCodeAsync(code!, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+            catch (EpicAuthException exception)
+            {
+                console.MarkupLine($"[red]{Markup.Escape(exception.Message)}[/]");
+                console.WriteLine();
+
+                if (!console.Confirm("Reload the redirect URL for a fresh code and try again?"))
+                    return null;
+
+                OpenBrowser(EpicAuthClient.RedirectUrl);
+            }
+        }
+    }
+
+    private void Persist(EpicSession epicSession)
+    {
+        secrets.Save(secrets.Load().WithEpic(epicSession.AccountId, epicSession.Tokens));
+
+        var existing = session.Current.Find(Platform.Epic, epicSession.AccountId);
         if (existing is null)
         {
             var added = session.AddAccount(
-                Platform.Epic, session_.AccountId, session_.DisplayName);
+                Platform.Epic, epicSession.AccountId, epicSession.DisplayName);
 
             if (!added.IsSuccess)
             {
@@ -70,13 +117,13 @@ public sealed class EpicLoginScreen(
             }
 
             console.MarkupLine(
-                $"[green]Signed in as '{Markup.Escape(session_.DisplayName)}'.[/] " +
+                $"[green]Signed in as '{Markup.Escape(epicSession.DisplayName)}'.[/] " +
                 "[grey]Run Fetch to pull the library.[/]");
         }
         else
         {
             console.MarkupLine(
-                $"[green]Re-authenticated '{Markup.Escape(session_.DisplayName)}'.[/]");
+                $"[green]Re-authenticated '{Markup.Escape(epicSession.DisplayName)}'.[/]");
         }
     }
 
