@@ -5,4 +5,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/GameLister.Tests/GameLister.Tests.csproj" />
   </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/MigrationCheck/MigrationCheck.csproj" />
+  </Folder>
 </Solution>
