@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- TargetFramework, Nullable, ImplicitUsings and analysis settings come from
+       Directory.Build.props at the repository root. Re-declaring them here would
+       silently override the shared settings. -->
+
+</Project>

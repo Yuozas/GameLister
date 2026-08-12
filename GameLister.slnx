@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GameLister.Core/GameLister.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GameLister.Tests/GameLister.Tests.csproj" />
+  </Folder>
+</Solution>

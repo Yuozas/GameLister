@@ -1,10 +1,22 @@
-GameLister.sln
+# Build results
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+
+# Visual Studio
 .vs/
-GameLister/GameLister.csproj
-GameLister/obj/
-GameLister/bin/
-GameLister/Properties/
-GameLister/GameLister.csproj.user
-SteamAPIHandler/SteamAPIClient.csproj
-SteamAPIHandler/bin/
-SteamAPIHandler/obj/
+*.user
+*.suo
+
+# Rider
+.idea/
+
+# GameLister runtime data — never commit real libraries or secrets
+library.json
+secrets.dat
+*.haha69joke
+*.hahaha69joke
+*.topSecret
+*.migrated
