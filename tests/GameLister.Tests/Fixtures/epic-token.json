@@ -1,0 +1,16 @@
+{
+  "access_token": "FAKE_ACCESS_TOKEN",
+  "expires_in": 28800,
+  "expires_at": "2026-08-13T04:00:00.000Z",
+  "token_type": "bearer",
+  "refresh_token": "FAKE_REFRESH_TOKEN",
+  "refresh_expires": 1987200,
+  "refresh_expires_at": "2026-09-03T20:00:00.000Z",
+  "account_id": "fake0account0id0000000000000000",
+  "client_id": "34a02cf8f4414e29b15921876da36f9a",
+  "internal_client": "fake_internal_client",
+  "client_service": "launcher",
+  "displayName": "fake_display_name",
+  "app": "launcher",
+  "in_app_id": "fake0account0id0000000000000000"
+}

@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- TargetFramework, Nullable, ImplicitUsings and analysis settings come from
+       Directory.Build.props at the repository root. -->
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <!-- Matches GameLister.App, which is Windows-only because of DPAPI. -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- CA1707 forbids underscores in member names. Test methods use the
+         Method_Scenario_Expectation convention, which is what makes a failing
+         test name self-explanatory. Scoped to this project; production code
+         still enforces the rule. -->
+    <NoWarn>$(NoWarn);CA1707</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="Spectre.Console.Testing" Version="0.57.2" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="Fixtures\**\*.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\GameLister.Core\GameLister.Core.csproj" />
+    <ProjectReference Include="..\..\src\GameLister.App\GameLister.App.csproj" />
+    <ProjectReference Include="..\..\src\GameLister.Sources.Steam\GameLister.Sources.Steam.csproj" />
+    <ProjectReference Include="..\..\src\GameLister.Sources.Epic\GameLister.Sources.Epic.csproj" />
+  </ItemGroup>
+
+</Project>

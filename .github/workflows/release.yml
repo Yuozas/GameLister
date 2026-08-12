@@ -1,0 +1,48 @@
+name: Release
+
+# Tagging v* produces a self-contained single-file build and attaches it to a GitHub
+# Release. Binaries are never committed to the repository — v1 and v2 were pasted in as
+# 59 MB blobs, which every clone then paid for forever.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Test
+        run: |
+          dotnet restore
+          dotnet build --no-restore --configuration Release
+          dotnet test --no-build --configuration Release
+
+      - name: Publish self-contained
+        run: >
+          dotnet publish src/GameLister.App
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          --output publish
+
+      - name: Package
+        shell: pwsh
+        run: Compress-Archive -Path publish/GameLister.exe -DestinationPath GameLister-win-x64.zip
+
+      - name: Create release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: GameLister-win-x64.zip
+          generate_release_notes: true

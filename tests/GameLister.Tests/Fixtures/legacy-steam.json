@@ -1,0 +1,18 @@
+[
+  {
+    "Account": { "Name": "alpha_account", "Id": "76561190000000001" },
+    "Games": [
+      { "Name": "Virtual Desktop" },
+      { "Name": "VRChat" },
+      { "Name": "Human: Fall Flat" }
+    ]
+  },
+  {
+    "Account": { "Name": "beta_account", "Id": "76561190000000002" },
+    "Games": [{ "Name": "Elden Ring" }]
+  },
+  {
+    "Account": { "Name": "gamma_account", "Id": "76561190000000003" },
+    "Games": []
+  }
+]

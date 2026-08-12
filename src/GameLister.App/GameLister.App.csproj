@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- TargetFramework, Nullable, ImplicitUsings and analysis settings come from
+       Directory.Build.props at the repository root. -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>GameLister</AssemblyName>
+    <RootNamespace>GameLister.App</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- Deliberately overrides Directory.Build.props. Secrets are protected with
+         Windows DPAPI, so this executable genuinely is Windows-only and should say
+         so rather than have CA1416 suppressed at each call site. Core and
+         Sources.Steam stay portable net10.0. -->
+    <TargetFramework>net10.0-windows</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\GameLister.Core\GameLister.Core.csproj" />
+    <ProjectReference Include="..\GameLister.Sources.Steam\GameLister.Sources.Steam.csproj" />
+    <ProjectReference Include="..\GameLister.Sources.Epic\GameLister.Sources.Epic.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Spectre.Console" Version="0.57.2" />
+  </ItemGroup>
+
+</Project>

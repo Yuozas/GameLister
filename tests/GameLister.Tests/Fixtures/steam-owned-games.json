@@ -1,0 +1,10 @@
+{
+  "response": {
+    "game_count": 3,
+    "games": [
+      { "appid": 100001, "name": "Terraria", "playtime_forever": 500 },
+      { "appid": 100002, "name": "VRChat", "playtime_forever": 12 },
+      { "appid": 100003, "name": "Human: Fall Flat", "playtime_forever": 0 }
+    ]
+  }
+}
