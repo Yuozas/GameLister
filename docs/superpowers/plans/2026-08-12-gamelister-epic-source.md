@@ -11,7 +11,36 @@
 **Spec:** `docs/superpowers/specs/2026-08-12-gamelister-redesign-design.md` (phase 5)
 **Depends on:** foundation, TUI and Steam plans, all complete (129 tests green).
 
-## Confidence statement — read before implementing
+## Outcome — verified live on 2026-08-12
+
+**Epic integration works.** Confirmed against a real Epic account: 95 games fetched into
+the unified library alongside 5 Steam accounts, and a repeat fetch reported `Added: 0` for
+every account.
+
+What the live run proved, beyond what the fixtures could:
+
+- The token endpoint, the launcher client id and secret, and the Basic-auth request format
+  are all correct as written in `EpicEndpoints`.
+- The library service host, cursor paging, and the catalog bulk lookup all behave as the
+  fixtures assumed. **No DTO or endpoint needed correcting** — the community-documented
+  shapes were accurate.
+- Category filtering produced a plausible count rather than an inflated one, so DLC and
+  Unreal Engine assets are being excluded as intended.
+
+One real defect surfaced only in live use, and it is recorded because it is the useful
+part of this story: the first attempt failed with Epic's *"authorization code was not
+found"*. The cause was not Epic — it was this plan asking the user to select one value out
+of an unbroken line of JSON, which is error-prone by construction. Fixed by extracting the
+code from whatever is pasted (JSON blob, redirect URL, or bare code) and validating it
+before any network call. The lesson generalises: the integration was sound, and the
+interaction design around it was not.
+
+The confidence statement below is preserved as written *before* implementation, because
+what it got right and wrong is worth keeping.
+
+---
+
+## Confidence statement — written before implementing
 
 Everything in the previous four plans was verifiable by compiling and testing. **This one is not.**
 
