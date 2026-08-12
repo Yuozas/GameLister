@@ -21,6 +21,7 @@ public sealed class AccountsScreen(
     private const string AddEpic = "Add or re-authenticate an Epic account";
     private const string AddManual = "Add a manual account";
     private const string AddGames = "Add games to an account";
+    private const string RemoveGames = "Remove games from an account";
     private const string Remove = "Remove an account";
     private const string Back = "Back";
     private const string Cancel = "Cancel";
@@ -35,7 +36,7 @@ public sealed class AccountsScreen(
 
             var choice = console.Prompt(new SelectionPrompt<string>()
                 .Title("Accounts")
-                .AddChoices(AddSteam, AddEpic, AddManual, AddGames, Remove, Back));
+                .AddChoices(AddSteam, AddEpic, AddManual, AddGames, RemoveGames, Remove, Back));
 
             switch (choice)
             {
@@ -53,6 +54,10 @@ public sealed class AccountsScreen(
 
                 case AddGames:
                     AddGamesToAccount();
+                    break;
+
+                case RemoveGames:
+                    RemoveGamesFromAccount();
                     break;
 
                 case Remove:
@@ -120,6 +125,52 @@ public sealed class AccountsScreen(
         Report(
             session.ReplaceGames(target.Account.Platform, target.Account.Id, games),
             $"Added {added} game(s) to '{target.Account.Name}'.");
+    }
+
+    private void RemoveGamesFromAccount()
+    {
+        var target = PickAccount("Remove games from which account?");
+        if (target is null) return;
+
+        if (target.Games.Count == 0)
+        {
+            console.MarkupLine("[yellow]That account has no games.[/]");
+            return;
+        }
+
+        // Searchable, because picking from 192 games with arrow keys is unusable.
+        var prompt = new MultiSelectionPrompt<string>()
+            .Title($"Which games? [grey](space selects, enter confirms)[/]")
+            .PageSize(15)
+            .MoreChoicesText("[grey](move up and down for more)[/]")
+            .InstructionsText("[grey]Nothing selected means nothing is removed.[/]")
+            .AddChoices(target.Games.Select(g => g.Name).Distinct(StringComparer.Ordinal));
+
+        var chosen = console.Prompt(prompt).ToHashSet(StringComparer.Ordinal);
+        if (chosen.Count == 0) return;
+
+        if (!console.Confirm($"Remove {chosen.Count} game(s) from '{Markup.Escape(target.Account.Name)}'?",
+                defaultValue: false))
+        {
+            return;
+        }
+
+        var remaining = target.Games
+            .Where(g => !chosen.Contains(g.Name))
+            .ToArray();
+
+        Report(
+            session.ReplaceGames(target.Account.Platform, target.Account.Id, remaining),
+            $"Removed {target.Games.Count - remaining.Length} game(s) from " +
+            $"'{target.Account.Name}'.");
+
+        // A fetched game will come straight back on the next refresh. Say so, rather
+        // than letting it look like the removal silently failed.
+        if (target.Account.Platform != Platform.Manual)
+        {
+            console.MarkupLine(
+                "[grey]Note: games still owned on the platform return on the next fetch.[/]");
+        }
     }
 
     private void RemoveAccount()

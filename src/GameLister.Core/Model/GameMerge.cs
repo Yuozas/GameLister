@@ -55,14 +55,22 @@ public static class GameMerge
 
         if (existingIndex >= 0)
         {
-            // Already present. Upgrade the stored copy if this one carries an id and it
-            // does not — that is how a migrated name-only game gains its appid.
+            // Already present. Fill in anything the stored copy is missing — that is how
+            // a migrated name-only game gains its appid, and how a manually added game
+            // picks up playtime once the platform reports it. Never overwrite a known
+            // value with null.
             var stored = merged[existingIndex];
+
             if (stored.PlatformId is null && game.PlatformId is not null)
             {
-                merged[existingIndex] = stored with { PlatformId = game.PlatformId };
+                stored = stored with { PlatformId = game.PlatformId };
                 byId[game.PlatformId] = existingIndex;
             }
+
+            if (stored.PlaytimeMinutes is null && game.PlaytimeMinutes is not null)
+                stored = stored with { PlaytimeMinutes = game.PlaytimeMinutes };
+
+            merged[existingIndex] = stored;
 
             return;
         }

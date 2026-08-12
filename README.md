@@ -6,20 +6,23 @@ you search all of them at once.
 Useful when you have several Steam accounts and an Epic account and cannot remember which
 one a game is actually on.
 
-```
-Search (empty = back to menu): teraria
+Ask it from the command line and it answers in one command:
 
-┌──────────┬──────────┬───────────┬───────┐
-│ Game     │ Platform │ Account   │ Match │
-├──────────┼──────────┼───────────┼───────┤
-│ Terraria │ Steam    │ main      │ ~88 % │
-│ TERA     │ Steam    │ alt       │ ~57 % │
-│ Control  │ Epic     │ epic-main │ ~41 % │
-└──────────┴──────────┴───────────┴───────┘
+```
+> GameLister teraria
+
+┌──────────┬──────────┬─────────┬────────┬───────┐
+│ Game     │ Platform │ Account │ Played │ Match │
+├──────────┼──────────┼─────────┼────────┼───────┤
+│ Terraria │ Steam    │ main    │  8.3h  │ ~88 % │
+│ TERA     │ Steam    │ alt     │ never  │ ~57 % │
+└──────────┴──────────┴─────────┴────────┴───────┘
 ```
 
 Typos are fine — search ranks exact matches first, then prefixes, then fuzzy matches by
-edit distance.
+edit distance. Exit code is 0 on a match and 1 on none, so it scripts cleanly.
+
+Run it with no arguments for the full menu: accounts, fetching, settings.
 
 ## What it does
 
@@ -110,12 +113,17 @@ folder. Importing merges rather than replaces, so repeating it is safe.
 
 The old files are renamed to `*.migrated` rather than deleted.
 
-## Command-line flags
+## Command line
 
-| Flag | Effect |
+| Usage | Effect |
 |---|---|
+| `GameLister` | Opens the menu. |
+| `GameLister elden ring` | Searches, prints, exits. Exit code 0 on a match, 1 on none. |
 | `--verbose`, `-v` | Print full stack traces instead of just error messages. |
-| `--diagnose`, `-d` | Log raw requests and responses. Tokens and API keys are redacted. |
+| `--diagnose`, `-d` | Log every HTTP request and response. Tokens and API keys are redacted. |
+
+Playtime comes from Steam and shows as `never` for games you own but have not launched.
+Epic does not report playtime, so those rows show `-`.
 
 ## Project layout
 

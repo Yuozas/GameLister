@@ -73,6 +73,29 @@ public class GameMergeTests
     }
 
     [Fact]
+    public void Merge_FillsInPlaytimeTheStoredCopyLacks()
+    {
+        var merged = GameMerge.Merge(
+            [new Game("Terraria")],
+            [new Game("Terraria", "105600", 500)]);
+
+        Assert.Single(merged);
+        Assert.Equal(500, merged[0].PlaytimeMinutes);
+    }
+
+    [Fact]
+    public void Merge_NeverOverwritesKnownPlaytimeWithNull()
+    {
+        // A manually re-added game must not erase playtime the platform already reported.
+        var merged = GameMerge.Merge(
+            [new Game("Terraria", "105600", 500)],
+            [new Game("Terraria")]);
+
+        Assert.Single(merged);
+        Assert.Equal(500, merged[0].PlaytimeMinutes);
+    }
+
+    [Fact]
     public void Merge_IsIdempotent()
     {
         var incoming = new[] { new Game("Terraria", "105600") };

@@ -90,7 +90,10 @@ public sealed class SteamGameSource : IGameSource
 
         var games = payload.Games
             .Where(g => !string.IsNullOrWhiteSpace(g.Name))
-            .Select(g => new Game(g.Name, g.AppId.ToString(CultureInfo.InvariantCulture)))
+            .Select(g => new Game(
+                g.Name,
+                g.AppId.ToString(CultureInfo.InvariantCulture),
+                g.PlaytimeForever))
             .ToArray();
 
         return GameFetchResult.Ok(games);

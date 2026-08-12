@@ -26,4 +26,7 @@ internal sealed class SteamGameDto
 
     [JsonPropertyName("name")]
     public string Name { get; init; } = string.Empty;
+
+    [JsonPropertyName("playtime_forever")]
+    public int PlaytimeForever { get; init; }
 }

@@ -48,6 +48,19 @@ public class SteamGameSourceTests
     }
 
     [Fact]
+    public async Task Fetch_CapturesPlaytime()
+    {
+        // v2.1 parsed playtime_forever and then discarded it.
+        var source = Source(StubHttpMessageHandler.FromFixture("steam-owned-games.json"));
+
+        var result = await source.FetchOwnedGamesAsync(TestAccount(), CancellationToken.None);
+
+        Assert.Equal(500, result.Games[0].PlaytimeMinutes);
+        Assert.Equal(0, result.Games[2].PlaytimeMinutes);
+        Assert.True(result.Games[2].NeverPlayed);
+    }
+
+    [Fact]
     public async Task Fetch_SendsKeyAndSteamIdInUrl()
     {
         var handler = StubHttpMessageHandler.FromFixture("steam-owned-games.json");

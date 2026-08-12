@@ -35,6 +35,7 @@ public static class HitTable
             .AddColumn("Game")
             .AddColumn("Platform")
             .AddColumn("Account")
+            .AddColumn(new TableColumn("Played").RightAligned())
             .AddColumn("Match");
 
         foreach (var hit in hits)
@@ -43,6 +44,7 @@ public static class HitTable
                 Markup.Escape(hit.Game.Name),
                 $"[{PlatformColour(hit.Account.Platform)}]{hit.Account.Platform}[/]",
                 Markup.Escape(hit.Account.Name),
+                $"[grey]{DescribePlaytime(hit.Game.PlaytimeMinutes)}[/]",
                 $"[grey]{Describe(hit)}[/]");
         }
 
@@ -52,6 +54,19 @@ public static class HitTable
         if (hidden > 0)
             console.MarkupLine($"[grey]...and {hidden} more of {totalMatches} matches.[/]");
     }
+
+    /// <summary>
+    /// Null means the platform does not report playtime, which is different from zero.
+    /// "never" is worth saying plainly — with a few hundred games it is the interesting case.
+    /// </summary>
+    private static string DescribePlaytime(int? minutes) => minutes switch
+    {
+        null => "-",
+        0 => "never",
+        < 60 => $"{minutes}m",
+        < 6000 => $"{minutes / 60.0:0.#}h",
+        _ => $"{minutes / 60}h",
+    };
 
     private static string Describe(SearchHit hit) => hit.Kind switch
     {
