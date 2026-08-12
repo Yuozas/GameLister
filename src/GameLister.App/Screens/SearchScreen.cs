@@ -6,14 +6,17 @@ namespace GameLister.App.Screens;
 
 public sealed class SearchScreen(IAnsiConsole console, LibrarySession session)
 {
+    // The way out lives in the prompt itself rather than in a banner printed once.
+    // A hint above the results has scrolled off by the time you have read them.
+    private const string Prompt = "[green]Search[/] [grey](empty = back to menu)[/]:";
+
     public Task RunAsync()
     {
         console.WriteLine();
-        console.MarkupLine("[grey]Type a game name. Empty input returns to the menu.[/]");
 
         while (true)
         {
-            var query = console.Prompt(new TextPrompt<string>("[green]Search[/]:").AllowEmpty());
+            var query = console.Prompt(new TextPrompt<string>(Prompt).AllowEmpty());
 
             if (string.IsNullOrWhiteSpace(query)) return Task.CompletedTask;
 
