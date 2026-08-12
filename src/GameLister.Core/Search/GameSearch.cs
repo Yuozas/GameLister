@@ -1,0 +1,76 @@
+using GameLister.Core.Model;
+
+namespace GameLister.Core.Search;
+
+/// <summary>
+/// Ranked search across every account on every platform.
+/// </summary>
+/// <remarks>
+/// v2.1 sorted by similarity <em>ascending</em> in two places and applied neither a
+/// threshold nor a cap, so every query printed the entire library worst-match-first
+/// with the best result scrolled off the bottom of the terminal.
+/// </remarks>
+public static class GameSearch
+{
+    /// <summary>
+    /// Fuzzy hits below this similarity are dropped rather than padding results with noise.
+    /// </summary>
+    private const double FuzzyThreshold = 0.45;
+
+    public const int DefaultLimit = 20;
+
+    public static IReadOnlyList<SearchHit> Search(
+        Library library, string query, int limit = DefaultLimit)
+    {
+        ArgumentNullException.ThrowIfNull(library);
+        ArgumentNullException.ThrowIfNull(query);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(limit);
+
+        var normalizedQuery = StringMatching.Normalize(query);
+        if (normalizedQuery.Length == 0) return [];
+
+        var hits = new List<SearchHit>();
+
+        foreach (var accountLibrary in library.Accounts)
+        {
+            foreach (var game in accountLibrary.Games)
+            {
+                var classified = Classify(game.Name, query, normalizedQuery);
+                if (classified is null) continue;
+
+                var (kind, similarity) = classified.Value;
+                hits.Add(new SearchHit(game, accountLibrary.Account, kind, similarity));
+            }
+        }
+
+        return
+        [
+            .. hits
+                .OrderBy(h => h.Kind)
+                .ThenByDescending(h => h.Similarity)
+                .ThenBy(h => h.Game.Name, StringComparer.OrdinalIgnoreCase)
+                .Take(limit)
+        ];
+    }
+
+    private static (MatchKind Kind, double Similarity)? Classify(
+        string gameName, string rawQuery, string normalizedQuery)
+    {
+        var normalizedName = StringMatching.Normalize(gameName);
+        var similarity = Levenshtein.Similarity(normalizedName, normalizedQuery);
+
+        if (string.Equals(normalizedName, normalizedQuery, StringComparison.Ordinal))
+            return (MatchKind.Exact, 1.0);
+
+        if (normalizedName.StartsWith(normalizedQuery, StringComparison.Ordinal))
+            return (MatchKind.StartsWith, similarity);
+
+        if (normalizedName.Contains(normalizedQuery, StringComparison.Ordinal))
+            return (MatchKind.Contains, similarity);
+
+        if (StringMatching.AllWordsExist(gameName, rawQuery))
+            return (MatchKind.AllWords, similarity);
+
+        return similarity >= FuzzyThreshold ? (MatchKind.Fuzzy, similarity) : null;
+    }
+}
