@@ -19,6 +19,26 @@ public static partial class StringMatching
     }
 
     /// <summary>
+    /// The initials of each word: "Grand Theft Auto V" becomes "gtav".
+    /// </summary>
+    /// <remarks>
+    /// Exists so abbreviations find things. "gta" is not a prefix, not a substring, not a
+    /// whole word, and is an enormous edit distance from "Grand Theft Auto V" — it fails
+    /// every other rule, which made searching the way people actually talk about games
+    /// return nothing.
+    /// Returns an empty string for single-word names, where an initial carries no signal.
+    /// </remarks>
+    public static string Acronym(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+
+        var words = Normalize(text).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length < 2) return string.Empty;
+
+        return string.Concat(words.Select(w => w[0]));
+    }
+
+    /// <summary>
     /// True when every word of <paramref name="needle"/> appears as a whole word in
     /// <paramref name="haystack"/>, in any order.
     /// </summary>

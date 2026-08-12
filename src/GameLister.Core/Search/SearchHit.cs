@@ -9,7 +9,11 @@ public enum MatchKind
     StartsWith = 1,
     Contains = 2,
     AllWords = 3,
-    Fuzzy = 4,
+
+    /// <summary>The query matched the initials of the title, as in "gta".</summary>
+    Acronym = 4,
+
+    Fuzzy = 5,
 }
 
 /// <summary>One ranked search result, and which account owns it.</summary>

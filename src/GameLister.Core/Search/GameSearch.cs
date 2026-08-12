@@ -23,6 +23,11 @@ public static class GameSearch
     /// </remarks>
     private const double FuzzyThreshold = 0.55;
 
+    /// <summary>
+    /// A single letter matches far too many titles to be a useful acronym.
+    /// </summary>
+    private const int MinAcronymQueryLength = 2;
+
     public const int DefaultLimit = 20;
 
     public static IReadOnlyList<SearchHit> Search(
@@ -76,6 +81,21 @@ public static class GameSearch
 
         if (StringMatching.AllWordsExist(gameName, rawQuery))
             return (MatchKind.AllWords, similarity);
+
+        // "gta" finds "Grand Theft Auto V". Ranked below real text matches, because a
+        // game whose title literally contains the query is the better answer.
+        if (normalizedQuery.Length >= MinAcronymQueryLength)
+        {
+            var acronym = StringMatching.Acronym(gameName);
+
+            if (acronym.Length > 0
+                && acronym.StartsWith(normalizedQuery, StringComparison.Ordinal))
+            {
+                // Similarity to the full acronym, so "gta" ranks "Grand Theft Auto V"
+                // above "Grand Theft Auto V Legacy".
+                return (MatchKind.Acronym, Levenshtein.Similarity(acronym, normalizedQuery));
+            }
+        }
 
         return similarity >= FuzzyThreshold ? (MatchKind.Fuzzy, similarity) : null;
     }
